@@ -2,3 +2,6 @@ faster-whisper
 opencv-python-headless
 soundfile
 kokoro
+edge-tts
+pillow
+numpy
