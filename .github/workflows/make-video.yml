@@ -1,0 +1,48 @@
+name: Make video
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder"
+        default: "projects/black-holes"
+      theme:
+        description: "cinematic or cutout"
+        default: "cinematic"
+      voice:
+        description: "edge-tts voice (en-IN-NeerjaNeural, ta-IN-PallaviNeural, ta-IN-ValluvarNeural)"
+        default: "en-IN-NeerjaNeural"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install edge-tts pillow numpy
+      - name: Make the video
+        run: python make_video.py "${{ inputs.project }}" --theme "${{ inputs.theme }}" --voice "${{ inputs.voice }}"
+      - name: Save video into the repo (videos folder)
+        run: |
+          name=$(basename "${{ inputs.project }}")
+          mkdir -p videos
+          cp "${{ inputs.project }}/out/final.mp4" "videos/$name.mp4"
+          cp "${{ inputs.project }}/out/final.srt" "videos/$name.srt"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add videos
+          git commit -m "Add video: $name" || echo "nothing to commit"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: ${{ inputs.project }}/out/final.*
