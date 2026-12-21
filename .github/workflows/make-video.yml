@@ -12,13 +12,12 @@ on:
       voice:
         description: "edge-tts voice (en-IN-NeerjaNeural, ta-IN-PallaviNeural, ta-IN-ValluvarNeural)"
         default: "en-IN-NeerjaNeural"
-
-permissions:
-  contents: write
-
       rate:
         description: "Voice speed: +0% normal, +20% faster, -10% slower"
         default: "+15%"
+
+permissions:
+  contents: write
 
 jobs:
   build:
