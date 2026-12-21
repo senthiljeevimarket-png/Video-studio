@@ -151,12 +151,12 @@ def find_asset(folder, n):
     return None
 
 
-async def tts_all(scenes, voice, tmp):
+async def tts_all(scenes, voice, rate, tmp):
     import edge_tts  # imported here so --silent works without it
     files = []
     for i, (_, spoken) in enumerate(scenes, start=1):
         f = tmp / f"voice_{i:02d}.mp3"
-        await edge_tts.Communicate(spoken, voice).save(str(f))
+        await edge_tts.Communicate(spoken, voice, rate=rate).save(str(f))
         files.append(f)
     return files
 
@@ -175,6 +175,7 @@ def main():
     ap.add_argument("--theme", default="cinematic", choices=THEMES.keys())
     ap.add_argument("--voice", default="en-IN-NeerjaNeural",
                     help="edge-tts voice. Tamil: ta-IN-PallaviNeural / ta-IN-ValluvarNeural")
+    ap.add_argument("--rate", default="+0%", help="voice speed, e.g. +20% faster, -10% slower")
     ap.add_argument("--silent", action="store_true", help="no voice, 2.5s per scene (for testing)")
     ap.add_argument("--voicefile", help="your own voice recording for the whole video")
     args = ap.parse_args()
@@ -196,8 +197,8 @@ def main():
     elif args.silent:
         durs = [2.5] * len(scenes)
     else:
-        voice_files = asyncio.run(tts_all(scenes, args.voice, tmp))
-        durs = [duration(f) + 0.25 for f in voice_files]
+        voice_files = asyncio.run(tts_all(scenes, args.voice, args.rate, tmp))
+        durs = [duration(f) + 0.15 for f in voice_files]
 
     # --- 2. one clip per scene
     clips = []
